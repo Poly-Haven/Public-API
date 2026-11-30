@@ -140,13 +140,17 @@ const JSON_MOUNTS = () => [
   '/dl_track',
   '/gallery_click',
   '/lighthouse_key',
+  '/newsletter_account',
+  '/newsletter_confirm',
+  '/newsletter_subscribe',
+  '/newsletter_unsubscribe',
   '/patron_info',
   '/sponsor',
   '/track_search',
   '/v2/create_key',
   '/v2/superhive_' + process.env.SUPERHIVE_KEY,
 ]
-const TEXT_MOUNTS = () => ['/patreon_hook']
+const TEXT_MOUNTS = () => ['/newsletter_ses_events', '/patreon_hook']
 
 // Express's mount-point match: case-insensitive prefix, then an optional slash, then end or another slash.
 const mountMatcher = (mounts: string[]) =>

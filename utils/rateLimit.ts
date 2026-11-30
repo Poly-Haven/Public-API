@@ -3,6 +3,8 @@ import type { FastifyRequest } from 'fastify'
 interface RateLimitOptions {
   limit?: number
   windowMs?: number
+  // A separate bucket for a route with its own budget (everything that passes no scope shares the default one).
+  scope?: string
 }
 interface RateLimitResult {
   allowed: boolean
@@ -32,6 +34,8 @@ interface RateLimitResult {
  * nothing about distributed traffic either way, so tightening it only ever hurts real people.
  */
 const buckets = new Map<string, number[]>()
+// Window of each scoped bucket, so the sweep below does not trim a long window down to the default minute.
+const bucketWindows = new Map<string, number>()
 
 const DEFAULT_LIMIT = 150
 
@@ -53,9 +57,9 @@ const clientIp = (req: FastifyRequest): string => {
  */
 const rateLimit = (
   req: FastifyRequest,
-  { limit = DEFAULT_LIMIT, windowMs = 60000 }: RateLimitOptions = {}
+  { limit = DEFAULT_LIMIT, windowMs = 60000, scope }: RateLimitOptions = {}
 ): RateLimitResult => {
-  const ip = clientIp(req)
+  const ip = scope ? scope + '|' + clientIp(req) : clientIp(req)
   const now = Date.now()
 
   let hits = buckets.get(ip)
@@ -63,10 +67,13 @@ const rateLimit = (
     if (buckets.size >= MAX_TRACKED_IPS) {
       // Drop the oldest-inserted bucket. Crude, but this map only exists to catch abuse, and an
       // abuser stays hot enough to be re-added immediately.
-      buckets.delete(buckets.keys().next().value as string)
+      const oldest = buckets.keys().next().value as string
+      buckets.delete(oldest)
+      bucketWindows.delete(oldest)
     }
     hits = []
     buckets.set(ip, hits)
+    if (scope) bucketWindows.set(ip, windowMs)
   }
 
   // Trim expired hits in place.
@@ -82,10 +89,14 @@ const rateLimit = (
 
 // Periodic sweep, so idle IPs do not sit in the Map until eviction pressure removes them.
 setInterval(() => {
-  const cutoff = Date.now() - 60000
+  const now = Date.now()
   for (const [ip, hits] of buckets) {
+    const cutoff = now - (bucketWindows.get(ip) ?? 60000)
     while (hits.length && hits[0] <= cutoff) hits.shift()
-    if (!hits.length) buckets.delete(ip)
+    if (!hits.length) {
+      buckets.delete(ip)
+      bucketWindows.delete(ip)
+    }
   }
 }, 60000).unref?.()
 
