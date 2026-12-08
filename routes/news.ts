@@ -18,6 +18,10 @@ export default async function (fastify: FastifyInstance) {
         docs.push(data)
       }
     })
+    // Cards start and end by the clock, and a live-stream card must drop off soon after the stream, so keep this short.
+    // The zone's page rule would floor it at 12h; the Cache Rule "news respects origin" lets it through. Admin purges
+    // on every card write, so this only bounds how late a time-based start or end shows.
+    reply.header('Cache-Control', 'public, max-age=60, s-maxage=300')
     return reply.code(200).send(docs)
   })
 
