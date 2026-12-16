@@ -15,7 +15,7 @@ export default async function (fastify: FastifyInstance) {
     try {
       // Fetch asset data from the API
       const response = await fetch('https://api.polyhaven.com/assets?t=all', {
-        headers: { 'User-Agent': 'Poly-Haven-API' },
+        headers: { 'User-Agent': 'PHVN-API/1.0 (https://api.polyhaven.com; RSS feed)' },
       })
       const assets = (await response.json()) as Record<string, FeedAsset>
 
