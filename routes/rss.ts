@@ -14,7 +14,9 @@ export default async function (fastify: FastifyInstance) {
   fastify.get('/', async (req, reply) => {
     try {
       // Fetch asset data from the API
-      const response = await fetch('https://api.polyhaven.com/assets?t=all')
+      const response = await fetch('https://api.polyhaven.com/assets?t=all', {
+        headers: { 'User-Agent': 'Poly-Haven-API' },
+      })
       const assets = (await response.json()) as Record<string, FeedAsset>
 
       // Get the timestamp for one month ago
