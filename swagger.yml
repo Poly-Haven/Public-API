@@ -2,7 +2,16 @@ openapi: '3.0.2'
 info:
   title: Poly Haven API
   version: '1.0.0'
-  description: Provides endpoints for getting lists of assets, categories, and information about individual assets on polyhaven.com. The API is hosted at https://api.polyhaven.com
+  description: |
+    Provides endpoints for getting lists of assets, categories, and information about individual assets on polyhaven.com. The API is hosted at https://api.polyhaven.com
+
+    **User-Agent:** Every request needs a unique `User-Agent` header with the name of your app or project. The format we recommend also has a link to its website or repository, and a few words about what it's for:
+
+    ```
+    User-Agent: MyApp/1.0 (https://example.com/my-app; archviz scene builder)
+    ```
+
+    Only the name is required. Please use your own details rather than copying the example, since `MyApp` or a default name like `curl`, `node` or `python-requests` doesn't tell us who you are.
   license:
     name: AGPL
     url: https://github.com/Poly-Haven/Public-API/blob/master/LICENSE
