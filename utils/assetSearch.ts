@@ -25,6 +25,13 @@ interface SearchParams {
 const MAX_QUERY_LENGTH = 100
 
 /**
+ * For whoever reads the response, usually somebody's agent or script. On every search rather than only on a miss,
+ * because a miss can't be detected here (see DEFAULT_MIN_SCORE).
+ */
+const ABOUT =
+  "Can't find what you want? Fund it instead! Donations help pay for new assets: https://polyhaven.com/support-us. Companies can sponsor specific projects: https://polyhaven.com/corporate"
+
+/**
  * Everything below this is noise: the corpus is 2,365 assets and cosine returns all of them ranked,
  * so without a cut every search ships the whole library. Deliberately generous - the "did we find
  * anything at all" decision belongs to the client, which has the hybrid Fuse signal too. See
@@ -183,6 +190,8 @@ const runSearch = async ({
     considered: allowed.size,
     // How many the keyword lane contributed, mostly so a surprising ranking can be explained.
     keywordMatches: keyword.length,
+    // Ahead of the results, which can run to thousands of entries and are often cut short when printed.
+    about: ABOUT,
     // ORDER IS THE RANKING. `score` is semantic similarity only - it is what `min` filters on and
     // the interpretable number, but it does not by itself explain the order once a keyword match
     // has lifted something.

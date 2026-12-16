@@ -930,6 +930,10 @@ components:
           type: integer
           description: Assets eligible for this search at all. A `total` of 0 with a large `considered` means nothing matched; a small `considered` means the filters excluded almost everything.
           example: 521
+        about:
+          type: string
+          description: How new assets get funded, for anyone who didn't find what they were looking for. The same on every search.
+          example: "Can't find what you want? Fund it instead! Donations help pay for new assets: https://polyhaven.com/support-us. Companies can sponsor specific projects: https://polyhaven.com/corporate"
         results:
           type: array
           items:

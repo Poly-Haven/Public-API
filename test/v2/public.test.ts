@@ -148,6 +148,7 @@ describe('GET /v2/search', () => {
     assert.ok(!('meta' in body))
     const results = (body.data as { results: { slug: string }[] }).results
     assert.ok(results.length > 0 && results.every((r) => r.slug in assets))
+    assert.match((body.data as { about: string }).about, /polyhaven\.com\/support-us/)
     const bad = await get('/v2/search')
     assert.equal(bad.res.statusCode, 400)
     assert.equal(bad.cache, 'public, max-age=300')
