@@ -31,7 +31,7 @@ export default async function (fastify: FastifyInstance) {
     if (id.length > MAX_ID_LENGTH) {
       return sendText(reply, 400, `No course with that ID`)
     }
-    const validPattern = /^[a-zA-Z0-9_-]+$/
+    const validPattern = /^(?!__.*__$)[a-zA-Z0-9_-]+$/ // __name__ ids are reserved by Firestore
     if (!validPattern.test(id)) {
       return sendText(reply, 400, `No course with that ID`)
     }

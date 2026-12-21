@@ -6,6 +6,7 @@ import type { FastifyInstance } from 'fastify'
 import firestore from '../firestore.ts'
 
 import type { CorporateSponsor, Patron } from '../types/firestore.ts'
+import { isDocId } from '../utils/docId.ts'
 import { sendText } from '../utils/http.ts'
 
 // What polyhaven.com's sponsorAsset posts. Checked below, so each field is optional here.
@@ -28,6 +29,9 @@ export default async function (fastify: FastifyInstance) {
 
     if (uid.startsWith('corp_')) {
       const corp_name = uid.substring('corp_'.length)
+      if (!isDocId(corp_name)) {
+        return sendText(reply, 400, `No corporate sponsor with that ID`)
+      }
       const doc = await db.collection('corporate_sponsors').doc(corp_name).get()
       if (!doc.exists) {
         return sendText(reply, 404, `No corporate sponsor with id ${escape(corp_name)}`)
@@ -45,6 +49,9 @@ export default async function (fastify: FastifyInstance) {
       }
     }
 
+    if (!isDocId(uid)) {
+      return sendText(reply, 400, `No sponsor with that ID`)
+    }
     const doc = await db.collection('patrons').doc(uid).get()
     if (!doc.exists) {
       return sendText(reply, 404, `No sponsor with id ${escape(uid)}`)

@@ -155,7 +155,12 @@ export default async function (fastify: FastifyInstance) {
     // Uncacheable unless found: a render that's still pending would otherwise be a cached 404
     // after it's approved.
     reply.header('Cache-Control', 'no-store')
-    const doc = await db.collection('gallery').doc(String(req.params.id)).get()
+    // Render ids are Firestore auto-ids (the gallery server adds each render with collection.add()). Anything
+    // else, like a slash or `..`, would address a different path or be refused by Firestore.
+    if (!/^[A-Za-z0-9]{1,64}$/.test(req.params.id)) {
+      return reply.code(400).send({ error: '400 Bad Request', message: 'Invalid render ID' })
+    }
+    const doc = await db.collection('gallery').doc(req.params.id).get()
     if (!doc.exists || (doc.data() as GalleryRender).approval_pending) {
       return reply.code(404).send({ error: '404 Not Found', message: 'No such render' })
     }

@@ -30,7 +30,7 @@ export default async function (fastify: FastifyInstance) {
       return sendText(reply, 400, `No timeline with that ID`)
     }
 
-    const validPattern = /^[a-zA-Z0-9_-]+$/
+    const validPattern = /^(?!__.*__$)[a-zA-Z0-9_-]+$/ // __name__ ids are reserved by Firestore
     if (!validPattern.test(timeline_id)) {
       return sendText(reply, 400, `No timeline with that ID`)
     }

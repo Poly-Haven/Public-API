@@ -14,6 +14,12 @@ export default async function (fastify: FastifyInstance) {
   fastify.get<{ Params: { asset_type: string }; Querystring: Query }>('/:asset_type', async (req, reply) => {
     const asset_type = req.params.asset_type
 
+    // One comma-separated list. The query parser makes a repeated (?in=a&in=b) or bracketed (?in[x]=a) parameter
+    // an array or an object, which the counts cannot split.
+    if (req.query.in !== undefined && typeof req.query.in !== 'string') {
+      return sendText(reply, 400, `in must be a single comma-separated list, e.g. ?in=night,clear`)
+    }
+
     const counts = await countCategories({
       assetType: asset_type,
       inCategories: req.query.in,

@@ -7,7 +7,7 @@ import { sendError } from './v2Cache.ts'
 const db = cachedFirestore()
 
 const MAX_ID_LENGTH = 50
-const VALID_ID = /^[a-zA-Z0-9_-]+$/
+const VALID_ID = /^(?!__.*__$)[a-zA-Z0-9_-]+$/ // __name__ ids are reserved by Firestore
 
 /** The shared 400 for an asset id that cannot be a slug (cacheable: the same id will always be bad). */
 export const checkAssetId = (reply: FastifyReply, id: string | undefined) => {

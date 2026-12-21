@@ -37,6 +37,10 @@ interface PopularityEntry {
   warning: boolean
 }
 
+// A calendar month, YYYY-MM: the only form the popularity pages ask for. Anything else used to reach the
+// Firestore query as an Invalid Date (NaN), which it refuses.
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
+
 export default async function (fastify: FastifyInstance) {
   fastify.get('/', (req, reply) => {
     return sendText(reply, 400, `Please format your request as /popularity/[YYYY-MM]`)
@@ -44,6 +48,9 @@ export default async function (fastify: FastifyInstance) {
 
   fastify.get<{ Params: { month: string }; Querystring: Query }>('/:month', async (req, reply) => {
     const month = req.params.month
+    if (!MONTH.test(month)) {
+      return sendText(reply, 400, `Please format your request as /popularity/[YYYY-MM]`)
+    }
     const share_amount = parseFloat(String(req.query.share_amount))
 
     if (!share_amount && share_amount !== 0) {
@@ -125,10 +132,8 @@ export default async function (fastify: FastifyInstance) {
     popularities = sortObjBySubObjProp(popularities, 'popularity') // Sort again, since we adjusted popularities order might have changed.
 
     // Calculate relative popularity & bonus amounts
-    const totalPopularity = Object.values(popularities).reduce((a, b) => ({
-      ...a,
-      popularity: a.popularity + b.popularity,
-    })).popularity
+    // Starts from 0 so that a month with nothing eligible is an empty result rather than a TypeError.
+    const totalPopularity = Object.values(popularities).reduce((sum, p) => sum + p.popularity, 0)
     for (const [slug, info] of Object.entries(popularities)) {
       info.popularity = info.popularity / totalPopularity
       if (share_amount !== 0) {
@@ -166,6 +171,9 @@ export default async function (fastify: FastifyInstance) {
 
   fastify.get<{ Params: { month: string } }>('/tex/:month', async (req, reply) => {
     const month = req.params.month
+    if (!MONTH.test(month)) {
+      return sendText(reply, 400, `Please format your request as /popularity/tex/[YYYY-MM]`)
+    }
 
     // Convert month input to epoch range
     const epochStart = Math.round(new Date(month).valueOf() / 1000)
@@ -248,10 +256,8 @@ export default async function (fastify: FastifyInstance) {
     const share_amount = bonus_per_tex * Object.keys(popularities).length
 
     // Calculate relative popularity & bonus amounts
-    const totalPopularity = Object.values(popularities).reduce((a, b) => ({
-      ...a,
-      popularity: a.popularity + b.popularity,
-    })).popularity
+    // Starts from 0 so that a month with nothing eligible is an empty result rather than a TypeError.
+    const totalPopularity = Object.values(popularities).reduce((sum, p) => sum + p.popularity, 0)
     for (const [slug, info] of Object.entries(popularities)) {
       info.popularity = info.popularity / totalPopularity
       if (share_amount !== 0) {

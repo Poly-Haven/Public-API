@@ -14,6 +14,12 @@ export default async function (fastify: FastifyInstance) {
     const categories = req.query.categories || req.query.c
     const includeUpcoming = req.query.future
 
+    // One comma-separated list. The query parser makes a repeated (?c=a&c=b) or bracketed (?c[x]=a) parameter
+    // an array or an object, which the listing cannot split.
+    if (categories !== undefined && typeof categories !== 'string') {
+      return sendText(reply, 400, `categories must be a single comma-separated list, e.g. ?categories=night,clear`)
+    }
+
     const result = await listAssets({
       assetType: asset_type,
       categories,

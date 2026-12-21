@@ -3,9 +3,9 @@
 // A note on querystrings: the app parses them with qs ('extended', like Express), so a value can really be
 // a string, an array or a nested object. The route generics declare the shape the handler's code assumes -
 // `string | undefined` - on purpose rather than the honest-but-viral `string | string[] | ParsedQs`: the
-// routes' behaviour for a hostile shape (`?categories[]=a`, which throws a TypeError and answers 500) is
-// pinned by the parity harness and must not move in a typing exercise. Where a handler genuinely narrows a
-// value, it does so at the point of use. The same goes for JSON bodies, which the routes type as the shape
+// routes' behaviour for a hostile shape was pinned by the parity harness and must not move in a typing
+// exercise. Where a handler genuinely narrows a value (as /assets does `?categories[]=a`, answering 400), it
+// does so at the point of use. The same goes for JSON bodies, which the routes type as the shape
 // they expect and then check field by field.
 
 import type { ApiKey } from './firestore.ts'
