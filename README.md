@@ -16,4 +16,6 @@ curl -H "User-Agent: MyApp/1.0 (https://example.com/my-app; archviz scene builde
 
 **[API Documentation](https://redocly.github.io/redoc/?url=https://api.polyhaven.com/api-docs/swagger.json&nocors)**
 
+**[Example script](https://polyhaven.com/our-api#example-script)**
+
 **[Terms of Service](https://github.com/Poly-Haven/Public-API/blob/master/ToS.md)**
