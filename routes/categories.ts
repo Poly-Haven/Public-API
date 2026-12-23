@@ -3,12 +3,12 @@ import type { FastifyInstance } from 'fastify'
 
 import type { Query } from '../types/http.ts'
 import { countCategories } from '../utils/categoryCounts.ts'
-import { sendText } from '../utils/http.ts'
+import { EXAMPLE_HELP, sendText } from '../utils/http.ts'
 import { assetTypes as asset_types } from '../utils/schemas.ts'
 
 export default async function (fastify: FastifyInstance) {
   fastify.get('/', async (req, reply) => {
-    return sendText(reply, 400, `Please format your request as /categories/[type]`)
+    return sendText(reply, 400, `Please format your request as /categories/[type]${EXAMPLE_HELP}`)
   })
 
   fastify.get<{ Params: { asset_type: string }; Querystring: Query }>('/:asset_type', async (req, reply) => {
@@ -31,7 +31,7 @@ export default async function (fastify: FastifyInstance) {
         reply,
         400,
         `Unsupported asset type: ${escape(asset_type)}.
-      Must be: ${Object.keys(asset_types).join('/')}`
+      Must be: ${Object.keys(asset_types).join('/')}${EXAMPLE_HELP}`
       )
     }
 

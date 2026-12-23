@@ -13,6 +13,7 @@ import { parse as parseYaml } from 'yaml'
 import superhiveHook from './superhive_hook.ts'
 import { noStore, sendError } from './utils/v2Cache.ts'
 import {
+  EXAMPLE_HELP,
   addBodyParsers,
   notFoundMessage,
   qsParse,
@@ -200,7 +201,7 @@ export const buildApp = async (): Promise<FastifyInstance> => {
   addBodyParsers(fastify)
 
   // Unknown routes, and known routes hit with the wrong method (no 405, as in Express).
-  fastify.setNotFoundHandler((req, reply) => sendErrorPage(reply, 404, notFoundMessage(req)))
+  fastify.setNotFoundHandler((req, reply) => sendErrorPage(reply, 404, notFoundMessage(req) + EXAMPLE_HELP))
 
   // Express's finalhandler, production mode: the status text, never err.message.
   fastify.setErrorHandler((err: FastifyError, req, reply) => {

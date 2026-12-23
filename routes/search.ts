@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify'
 
 import type { Query } from '../types/http.ts'
 
-import { sendText } from '../utils/http.ts'
+import { EXAMPLE_HELP, sendText } from '../utils/http.ts'
 import { runSearch, SearchError } from '../utils/assetSearch.ts'
 import { rateLimit } from '../utils/rateLimit.ts'
 
@@ -60,7 +60,7 @@ export default async function (fastify: FastifyInstance) {
       return reply.code(200).send(result)
     } catch (err) {
       if (err instanceof SearchError) {
-        return sendText(reply, err.status, escape(err.message))
+        return sendText(reply, err.status, escape(err.message) + (err.status === 400 ? EXAMPLE_HELP : ''))
       }
       console.error('[SEARCH] failed:', err)
       return sendText(reply, 500, 'Search is temporarily unavailable')

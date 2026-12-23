@@ -230,3 +230,26 @@ describe('keyless means the same bytes for everyone', () => {
     }
   })
 })
+
+describe('v1 errors that link to the example script', () => {
+  it('keeps the old first line and adds help where the caller guessed', async () => {
+    const example = 'Example script: https://polyhaven.com/our-api#example-script'
+    const cases: [string, number, string][] = [
+      ['/files/zz_test_nope', 404, 'No asset with id zz_test_nope'],
+      ['/info/%20', 400, 'No asset with that ID'],
+      ['/files', 400, 'Please format your request as /files/[asset_id]'],
+      ['/assets?type=hdri', 400, 'Unsupported asset type: hdri.'],
+      ['/search?t=textures', 400, 'Provide a search query, e.g. /search?q=mossy%20rock&amp;t=textures'],
+    ]
+    for (const [url, status, firstLine] of cases) {
+      const res = await app.inject({ method: 'GET', url })
+      const lines = res.body.split('\n')
+      assert.equal(res.statusCode, status, url)
+      assert.equal(lines[0], firstLine, url)
+      assert.equal(lines.at(-1), example, url)
+    }
+    const unknown = await app.inject({ method: 'GET', url: '/assets/zz_test_nope' })
+    assert.equal(unknown.statusCode, 404)
+    assert.ok(unknown.body.includes(`Cannot GET /assets/zz_test_nope\n${example}`))
+  })
+})

@@ -4,14 +4,14 @@ import type { FastifyInstance } from 'fastify'
 import type { OpenDoc } from '../types/firestore.ts'
 
 import firestore from '../firestore.ts'
-import { sendText } from '../utils/http.ts'
+import { ID_HELP, sendText } from '../utils/http.ts'
 
 const db = firestore()
 
 export default async function (fastify: FastifyInstance) {
   fastify.get('/', async (req, reply) => {
     reply.header('Cache-Control', 'no-store')
-    return sendText(reply, 400, `Please format your request as /renders/[asset_id]`)
+    return sendText(reply, 400, `Please format your request as /renders/[asset_id]${ID_HELP}`)
   })
 
   fastify.get<{ Params: { id: string } }>('/:id', async (req, reply) => {
@@ -24,22 +24,22 @@ export default async function (fastify: FastifyInstance) {
     reply.header('Cache-Control', 'no-store')
 
     if (!asset_id) {
-      return sendText(reply, 400, `No asset with that ID`)
+      return sendText(reply, 400, `No asset with that ID${ID_HELP}`)
     }
 
     const MAX_ID_LENGTH = 50
     if (asset_id.length > MAX_ID_LENGTH) {
-      return sendText(reply, 400, `No asset with that ID`)
+      return sendText(reply, 400, `No asset with that ID${ID_HELP}`)
     }
 
     const validPattern = /^(?!__.*__$)[a-zA-Z0-9_-]+$/ // __name__ ids are reserved by Firestore
     if (!validPattern.test(asset_id)) {
-      return sendText(reply, 400, `No asset with that ID`)
+      return sendText(reply, 400, `No asset with that ID${ID_HELP}`)
     }
 
     const doc = await db.collection('extra_renders').doc(asset_id).get()
     if (!doc.exists) {
-      return sendText(reply, 404, `No asset with id ${escape(asset_id)}`)
+      return sendText(reply, 404, `No asset with id ${escape(asset_id)}${ID_HELP}`)
     } else {
       // Renders only change on publish, and publishing purges the CDN. Overrides the
       // no-store set at the top of the handler.

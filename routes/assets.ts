@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify'
 
 import type { Query } from '../types/http.ts'
 
-import { sendText } from '../utils/http.ts'
+import { EXAMPLE_HELP, sendText } from '../utils/http.ts'
 import { listAssets } from '../utils/assetList.ts'
 
 import { assetTypes as asset_types } from '../utils/schemas.ts'
@@ -34,18 +34,18 @@ export default async function (fastify: FastifyInstance) {
           reply,
           400,
           `Unsupported asset type: ${escape(asset_type as string)}.
-      Must be: ${Object.keys(asset_types).join('/')}`
+      Must be: ${Object.keys(asset_types).join('/')}${EXAMPLE_HELP}`
         )
       }
       if (error.kind === 'category') {
-        return sendText(reply, 400, `Unknown category: ${escape(String(req.query.category || req.query.cat))}`)
+        return sendText(reply, 400, `Unknown category: ${escape(String(req.query.category || req.query.cat))}${EXAMPLE_HELP}`)
       }
       const { key, value, allowed, hint } = error.invalid
       const detail = hint ? ` (${escape(hint)})` : allowed ? `. Expected one of: ${allowed.join(', ')}` : ''
       return sendText(
         reply,
         400,
-        `Unknown ${allowed || !hint ? 'value' : 'filter'} for ${escape(key)}: ${escape(value)}${detail}`
+        `Unknown ${allowed || !hint ? 'value' : 'filter'} for ${escape(key)}: ${escape(value)}${detail}${EXAMPLE_HELP}`
       )
     }
 

@@ -76,7 +76,7 @@ describe('v1 routes under a freeze', () => {
   it('/files/:id answers a hidden asset like an unknown id, and still serves the allowlisted one', async () => {
     const gone = await app.inject({ method: 'GET', url: `/files/${hidden}` })
     assert.equal(gone.statusCode, 404)
-    assert.equal(gone.body, `No asset with id ${hidden}`)
+    assert.equal(gone.body.split('\n')[0], `No asset with id ${hidden}`)
     assert.equal(gone.headers['cache-control'], 'no-store')
     assert.equal((await app.inject({ method: 'GET', url: `/files/${listed}` })).statusCode, 200)
     assert.equal((await app.inject({ method: 'GET', url: '/files/zz_test_does_not_exist' })).statusCode, 404)

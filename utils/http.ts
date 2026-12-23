@@ -27,6 +27,11 @@ import iconv from 'iconv-lite'
 import typeis from 'type-is'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
+// Added to the errors people and AI agents get when they guess at an asset ID or a URL. The first line of each
+// error stays as it was, in case a client matches on it.
+const EXAMPLE_HELP = '\nExample script: https://polyhaven.com/our-api#example-script'
+const ID_HELP = `\nList of all asset IDs: https://api.polyhaven.com/assets${EXAMPLE_HELP}`
+
 const JSON_LIMIT = 102400 // express.json() / bodyParser.text() default of '100kb'
 
 const noEtagReplies = new WeakSet<FastifyReply>()
@@ -269,6 +274,8 @@ const addBodyParsers = (fastify: FastifyInstance) => {
 const redactUrl = (url: string): string => url.replace(/(\/v2\/superhive_)[^/?#]*/i, '$1[redacted]')
 
 export {
+  EXAMPLE_HELP,
+  ID_HELP,
   addBodyParsers,
   skipOverride,
   errorPage,

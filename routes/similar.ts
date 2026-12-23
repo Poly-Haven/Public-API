@@ -2,29 +2,29 @@ import escape from 'escape-html'
 import type { FastifyInstance } from 'fastify'
 
 import type { Query } from '../types/http.ts'
-import { sendText } from '../utils/http.ts'
+import { ID_HELP, sendText } from '../utils/http.ts'
 import { findSimilar, parseNum } from '../utils/similarAssets.ts'
 
 export default async function (fastify: FastifyInstance) {
   fastify.get('/', (req, reply) => {
-    return sendText(reply, 400, `Please format your request as /similar/[asset_id]`)
+    return sendText(reply, 400, `Please format your request as /similar/[asset_id]${ID_HELP}`)
   })
 
   fastify.get<{ Params: { id: string }; Querystring: Query }>('/:id', async (req, reply) => {
     const asset_id = req.params.id
 
     if (!asset_id) {
-      return sendText(reply, 400, `No asset with that ID`)
+      return sendText(reply, 400, `No asset with that ID${ID_HELP}`)
     }
 
     const MAX_ID_LENGTH = 50
     if (asset_id.length > MAX_ID_LENGTH) {
-      return sendText(reply, 400, `No asset with that ID`)
+      return sendText(reply, 400, `No asset with that ID${ID_HELP}`)
     }
 
     const validPattern = /^[a-zA-Z0-9_-]+$/
     if (!validPattern.test(asset_id)) {
-      return sendText(reply, 400, `No asset with that ID`)
+      return sendText(reply, 400, `No asset with that ID${ID_HELP}`)
     }
 
     const similar = await findSimilar({
@@ -41,7 +41,7 @@ export default async function (fastify: FastifyInstance) {
       // zone's cache rules, which currently rewrite Cache-Control; the publish purge covers
       // /similar/<slug> either way.
       reply.header('Cache-Control', 'no-store')
-      return sendText(reply, 404, `No asset with id ${escape(asset_id)}`)
+      return sendText(reply, 404, `No asset with id ${escape(asset_id)}${ID_HELP}`)
     }
 
     return reply.code(200).send(similar)
