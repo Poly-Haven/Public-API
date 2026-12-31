@@ -238,6 +238,11 @@ export default async function (fastify: FastifyInstance) {
 
     // Get author.
     const ignore_authors = ['Dario Barresi', 'Rob Tuytel', 'Rico Cilliers']
+    // Admin leaves an old name in `formerly` when one of them changes theirs.
+    const renamed = await db.collection('authors').where('formerly', 'array-contains-any', ignore_authors).get()
+    renamed.forEach((doc) => {
+      ignore_authors.push(doc.id)
+    })
     for (const [slug, popInfo] of Object.entries(popularities)) {
       const info = textures[slug]
       for (const a of Object.keys(info.authors)) {

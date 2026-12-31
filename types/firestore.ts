@@ -52,6 +52,8 @@ export interface OpenDoc {
 }
 
 export interface Author extends OpenDoc {
+  /** Old names that are written out in our public code, for staff who changed theirs. */
+  formerly?: string[]
   /** Added by /authors: how many assets they appear on. */
   assetCount?: number
 }
