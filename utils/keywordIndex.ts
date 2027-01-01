@@ -1,45 +1,27 @@
-import FuseModule from 'fuse.js'
 import type { Asset } from '../types/firestore.ts'
 import cachedFirestore from './cachedFirestore.ts'
+import { KeywordRanker } from './keywordRanker.ts'
+import type { KeywordDoc } from './keywordRanker.ts'
 
 /**
  * The keyword half of hybrid search.
  *
  * Deliberately the same engine and the same config polyhaven.com's Grid.tsx has always used, so the
  * keyword lane behaves exactly like the search it is being fused with. Changing these options
- * changes what "keyword match" means for every consumer of /search, not just the website.
+ * (FUSE_OPTIONS in utils/keywordRanker.ts) changes what "keyword match" means for every consumer of
+ * /search, not just the website.
  *
  * Its job is not to rank results on its own - the semantic lane does the heavy lifting - but to
  * corroborate. An asset both lanes like beats one only the vectors liked, which is what stops
  * `rocky_terrain_02` sitting fifth for "grass" and what lifts an asset's own name variants.
  */
 
-interface KeywordDoc {
-  name: string
-  tags: string[]
-  categories: string[]
-}
-// fuse.js 6 ships ES-style typings (`export default`) on a CommonJS build, so under Node ESM the default import
-// is the class itself while TypeScript sees a module object with a `default`. Describing the slice used here
-// avoids a cast per call. (Kept on 6.x: 7.x scores differently and reordered /search results.)
-interface KeywordFuse {
-  search(pattern: string): { refIndex: number }[]
-}
-const Fuse = FuseModule as unknown as new (docs: KeywordDoc[], options: typeof FUSE_OPTIONS) => KeywordFuse
-
 interface KeywordIndex {
-  fuse: KeywordFuse
+  ranker: KeywordRanker
   slugs: string[]
   count: number
   builtAt: number
   buildMs: number
-}
-
-const FUSE_OPTIONS = {
-  keys: ['categories', 'tags', 'name'],
-  includeScore: true,
-  useExtendedSearch: true,
-  threshold: 0.2,
 }
 
 // Long, like the vector index: the content only changes on publish, and admin's /clear_cache
@@ -68,7 +50,7 @@ const buildIndex = async (): Promise<KeywordIndex> => {
     })
   })
   const built = {
-    fuse: new Fuse(docs, FUSE_OPTIONS),
+    ranker: new KeywordRanker(docs),
     slugs,
     count: slugs.length,
     builtAt: Date.now(),
@@ -126,7 +108,7 @@ const rank = async (query: string): Promise<string[]> => {
   if (!extended) return []
   const idx = await getIndex()
   try {
-    return idx.fuse.search(extended).map((hit) => idx.slugs[hit.refIndex])
+    return idx.ranker.rank(extended).map((hit) => idx.slugs[hit.refIndex])
   } catch (err) {
     console.error('[KEYWORD INDEX] search failed for', JSON.stringify(extended), (err as Error).message)
     return []
@@ -142,7 +124,8 @@ const stats = () => {
     buildMs: index.buildMs,
     ageSeconds: Math.round((Date.now() - index.builtAt) / 1000),
     fresh: isFresh(),
+    wordCache: index.ranker.stats(),
   }
 }
 
-export { rank, stats, toExtendedQuery, FUSE_OPTIONS }
+export { rank, stats, toExtendedQuery }
