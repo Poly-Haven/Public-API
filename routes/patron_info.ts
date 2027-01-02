@@ -92,6 +92,14 @@ export default async function (fastify: FastifyInstance) {
       })
     }
 
+    // Shown as a link on asset pages, so it has to be a web address. Empty clears it.
+    if (data.url && !(typeof data.url === 'string' && /^https?:\/\//i.test(data.url))) {
+      return reply.code(400).send({
+        error: '400 Bad Request',
+        message: 'url must start with http:// or https://',
+      })
+    }
+
     const doc = db.collection('patrons').doc(uuid)
     // Never create a patron: only the webhook does that.
     if (!(await doc.get()).exists) {
